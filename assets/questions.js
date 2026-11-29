@@ -1,6 +1,7 @@
 /* ==========================================================================
    The Personality Archive — Bank pertanyaan
-   48 pernyataan: 12 per dimensi, masing-masing seimbang 6 : 6 antara dua kutub.
+   64 pernyataan: 12 per dimensi utama (seimbang 6 : 6) dan 8 untuk Identity
+   serta Social Orientation (seimbang 4 : 4).
    "key" adalah kutub yang didukung bila responden SETUJU dengan pernyataan.
    ========================================================================== */
 (function () {
@@ -66,18 +67,49 @@
     ]
   };
 
-  /* Disusun bergiliran (E/I → S/N → T/F → J/P) agar tidak ada dimensi yang menumpuk. */
-  var order = ['EI', 'SN', 'TF', 'JP'];
-  var list = [];
+  /* Dua dimensi tambahan: 8 pernyataan masing-masing, seimbang 4 : 4. */
+  var EXTRA = {
+    AT: [
+      ['A', 'Ketika rencana gagal, saya biasanya cepat menerima keadaan dan beralih ke langkah berikutnya.'],
+      ['T', 'Setelah percakapan penting, saya sering memutar ulang apa yang saya katakan di kepala.'],
+      ['A', 'Kritik terhadap pekerjaan saya jarang membuat saya meragukan kemampuan diri.'],
+      ['T', 'Saya mudah khawatir hasil kerja saya belum cukup baik, walaupun orang lain sudah puas.'],
+      ['A', 'Saya cukup yakin pada keputusan yang sudah saya ambil, bahkan ketika orang lain mempertanyakannya.'],
+      ['T', 'Suasana hati saya cukup mudah terpengaruh oleh kejadian kecil dalam sehari.'],
+      ['A', 'Di bawah tekanan tenggat, saya umumnya tetap tenang dan bisa berpikir jernih.'],
+      ['T', 'Saya sering membandingkan pencapaian saya dengan pencapaian orang lain.']
+    ],
+    CS: [
+      ['C', 'Sebelum memutuskan hal penting, saya suka meminta pendapat beberapa orang terlebih dahulu.'],
+      ['S', 'Saya lebih suka mengerjakan tugas penting sendiri agar hasilnya sesuai standar saya.'],
+      ['C', 'Keberhasilan yang diraih bersama terasa lebih memuaskan bagi saya daripada keberhasilan pribadi.'],
+      ['S', 'Bila yakin benar, saya tetap pada pendirian meskipun sebagian besar orang tidak setuju.'],
+      ['C', 'Saya bersedia menyesuaikan cara kerja saya agar kelompok bisa bergerak lebih lancar.'],
+      ['S', 'Saya merasa kurang leluasa bila setiap keputusan harus disetujui bersama.'],
+      ['C', 'Dalam proyek bersama, saya senang membagi peran dan saling mengandalkan.'],
+      ['S', 'Saya jarang meminta bantuan, bahkan ketika pekerjaan sedang menumpuk.']
+    ]
+  };
+
+  /* Disusun bergiliran (E/I → S/N → T/F → J/P), dengan pernyataan Identity (A/T)
+     dan Social Orientation (C/S) disisipkan merata agar tidak ada tema yang menumpuk. */
+  var CORE = ['EI', 'SN', 'TF', 'JP'];
+  var DIMS = ['EI', 'SN', 'TF', 'JP', 'AT', 'CS'];
+  var list = [], ex = 0;
+  function push(dim, idx, item) {
+    list.push({ id: dim.toLowerCase() + (idx + 1), dim: dim, key: item[0], text: item[1] });
+  }
   for (var i = 0; i < 12; i++) {
-    for (var d = 0; d < order.length; d++) {
-      var dim = order[(d + i) % 4];
-      var item = BANK[dim][i];
-      list.push({ id: dim.toLowerCase() + (i + 1), dim: dim, key: item[0], text: item[1] });
+    for (var d = 0; d < CORE.length; d++) {
+      var dim = CORE[(d + i) % 4];
+      push(dim, i, BANK[dim][i]);
+      if (d === 1 && i % 3 !== 2) push('AT', ex, EXTRA.AT[ex]);
+      if (d === 3 && i % 3 !== 2) { push('CS', ex, EXTRA.CS[ex]); ex++; }
     }
   }
 
   TPA.QUESTIONS = list;
+  TPA.DIM_ORDER = DIMS;
 
   /* Skala persetujuan lima titik: -2 … +2 */
   TPA.SCALE = [
@@ -89,29 +121,37 @@
   ];
 
   /* ------------------------------------------------------------------
-     Penilaian
+     Penilaian (sama untuk keenam dimensi)
      Setiap jawaban v ∈ {-2..2}. Bila kunci pernyataan adalah kutub pertama
-     (E, S, T, J) skor dimensi bertambah v; bila kutub kedua, berkurang v.
-     Skor mentah per dimensi berada di rentang −24 … +24.
-     Persentase kutub pertama = 50 + (skor / 24) × 50.
-     Bila tepat 50%, hasil condong ke kutub kedua (I, N, F, P).
+     (E, S, T, J, A, C) skor dimensi bertambah v; bila kutub kedua
+     (I, N, F, P, T, S) berkurang v.
+     Rentang skor mentah: −24 … +24 untuk empat dimensi utama,
+     −16 … +16 untuk Identity dan Social Orientation.
+     Persentase kutub pertama = 50 + (skor / skor maksimum) × 50.
+     Bila tepat 50%, hasil condong ke kutub kedua.
+     Kode akhir: 4 huruf utama + "-" + huruf Identity + huruf Social, mis. INFJ-AC.
+     Catatan: persentase disimpan per dimensi (pct.TF.T, pct.AT.T) karena
+     huruf T dan S dipakai di dua dimensi berbeda.
      ------------------------------------------------------------------ */
   TPA.score = function (answers) {
-    var raw = { EI: 0, SN: 0, TF: 0, JP: 0 }, max = { EI: 0, SN: 0, TF: 0, JP: 0 };
+    var raw = {}, max = {};
+    DIMS.forEach(function (d) { raw[d] = 0; max[d] = 0; });
     list.forEach(function (q) {
       max[q.dim] += 2;
       var v = answers[q.id];
       if (typeof v !== 'number') return;
       raw[q.dim] += q.key === q.dim[0] ? v : -v;
     });
-    var pct = {}, type = '';
-    order.forEach(function (dim) {
+    var pct = {}, letters = {};
+    DIMS.forEach(function (dim) {
       var first = Math.round(50 + (raw[dim] / max[dim]) * 50);
       first = Math.max(0, Math.min(100, first));
-      pct[dim[0]] = first;
-      pct[dim[1]] = 100 - first;
-      type += first > 50 ? dim[0] : dim[1];
+      pct[dim] = {};
+      pct[dim][dim[0]] = first;
+      pct[dim][dim[1]] = 100 - first;
+      letters[dim] = first > 50 ? dim[0] : dim[1];
     });
-    return { type: type, pct: pct, raw: raw };
+    var base = letters.EI + letters.SN + letters.TF + letters.JP;
+    return { type: base + '-' + letters.AT + letters.CS, base: base, pct: pct, raw: raw };
   };
 })();

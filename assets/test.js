@@ -98,7 +98,7 @@
       return;
     }
     var res = TPA.score(state.answers);
-    TPA.local.set('tpa.result', { type: res.type, pct: res.pct, date: new Date().toISOString() });
+    TPA.local.set('tpa.result', { v: 2, type: res.type, pct: res.pct, date: new Date().toISOString() });
     TPA.session.remove(KEY);
     show('test-done');
     window.scrollTo(0, 0);

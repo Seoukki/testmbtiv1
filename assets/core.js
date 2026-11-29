@@ -97,7 +97,7 @@
   var NAV = [
     ['home', 'Beranda'],
     ['test', 'Tes Kepribadian'],
-    ['personalities', '16 Tipe'],
+    ['personalities', '64 Tipe'],
     ['about', 'Tentang']
   ];
 
@@ -141,6 +141,7 @@
             '<ul>' +
               '<li><a href="' + TPA.href('about') + '">About this project</a></li>' +
               '<li><a href="' + TPA.href('about', null, 'metode') + '">Metode penilaian</a></li>' +
+              '<li><a href="' + TPA.href('about', null, 'varian') + '">Sistem 64 varian</a></li>' +
               '<li><a href="' + TPA.href('about', null, 'privasi') + '">Privasi</a></li>' +
               '<li><a href="' + TPA.href('about', null, 'disclaimer') + '">Disclaimer</a></li>' +
             '</ul>' +
@@ -197,7 +198,8 @@
       '<div class="plate__art">' + plant + '</div>' +
       '<figcaption class="plate__caption"><span class="plate__latin">' + t.plant.latin + '</span>' +
       '<span class="plate__common">' + t.plant.name + ' &middot; ' + t.name + '</span></figcaption>' +
-      (opts.emblem === false ? '' : '<span class="plate__emblem">' + TPA.art.emblem(t.emblem) + '</span>');
+      (opts.emblem === false ? '' : '<span class="plate__emblem">' + TPA.art.emblem(t.emblem) + '</span>') +
+      (opts.seal ? '<span class="plate__seal" aria-hidden="true"><span>' + opts.seal + '</span></span>' : '');
   };
 
   function initReveal() {

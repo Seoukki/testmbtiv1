@@ -317,7 +317,7 @@ em, i { font-style: italic; }
 .essay__aside { font: 500 .7rem/1.6 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .essay__aside strong { display: block; font-family: var(--f-display); font-size: 4rem; line-height: 1; letter-spacing: 0; text-transform: none; color: var(--burgundy); font-weight: 400; font-style: italic; margin-bottom: .3rem; }
 .essay__body { columns: 1; column-gap: 3rem; }
-.essay__body p { break-inside: avoid-column; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.essay__body p { break-inside: avoid-column; }
 @media (min-width: 720px) { .essay__body { columns: 2; } }
 @media (min-width: 900px) { .essay { grid-template-columns: 13rem 1fr; gap: 3.5rem; } }
 
@@ -489,7 +489,7 @@ em, i { font-style: italic; }
 @media (min-width: 900px) { .chapter { grid-template-columns: 19rem 1fr; } .chapter__label { flex-direction: column; gap: .5rem; } }
 
 .profile { display: grid; gap: 2.5rem; }
-.profile__text p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+
 .profile__quote { margin: 0; align-self: center; text-align: center; padding: 2rem 0; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); position: relative; }
 .profile__quote::before { content: '\201C'; font-family: var(--f-display); font-size: 5rem; line-height: .6; color: var(--gold); display: block; height: 2.4rem; }
 .profile__quote blockquote { margin: 0; font-family: var(--f-display); font-style: italic; font-size: clamp(1.55rem, 3.4vw, 2.15rem); line-height: 1.22; }
@@ -660,3 +660,82 @@ em, i { font-style: italic; }
 code { font-family: var(--f-ui); font-size: .85em; background: var(--ivory); border: 1px solid var(--rule); padding: .08em .35em; }
 .traits strong, .traits span { grid-column: 2; }
 .question__text:focus, .question__text:focus-visible { outline: none; }
+
+/* ---------- 18. Seleksi teks: tidak mudah terblok saat ditekan lama ---------- */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+img, svg { -webkit-user-drag: none; user-drag: none; }
+
+/* ---------- 19. 64 varian ---------- */
+.type-letters__suffix { font-size: .38em; align-self: flex-end; margin: 0 0 .1em .1em; color: var(--walnut); letter-spacing: .04em; font-weight: 500; }
+.type-letters__dash { color: var(--gold); margin-right: .04em; }
+.type-epithet { font-family: var(--f-display); font-size: clamp(1.25rem, 3vw, 1.6rem); color: var(--burgundy); margin: -.1rem 0 .35rem; }
+.plate__seal {
+  position: absolute; left: -16px; top: 56%; width: 58px; height: 58px; border-radius: 50%;
+  background: var(--parchment); border: 1px solid var(--walnut); display: grid; place-items: center;
+}
+.plate__seal::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed var(--rule-strong); }
+.plate__seal span { font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: 1.25rem; color: var(--burgundy); letter-spacing: .04em; }
+.ledger__tag { display: inline-block; margin-top: .6rem; font: 500 .62rem/1 var(--f-ui); letter-spacing: .18em; text-transform: uppercase; color: var(--burgundy); border: 1px solid var(--burgundy); padding: .35rem .5rem; }
+.ledger__row--extra .ledger__num { color: var(--gold); }
+.pref--extra { padding-top: 1.25rem; border-top: 1px dotted var(--rule-strong); }
+.pref--extra + .pref--extra { border-top: 0; padding-top: 0; }
+
+.variant-key { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+.variant-key span { font: 500 .66rem/1 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--rule-strong); padding: .45rem .65rem; background: var(--ivory); }
+.variant-key b { font-family: var(--f-display); font-size: 1.05rem; color: var(--burgundy); letter-spacing: 0; margin-right: .2rem; }
+.mini-head { font: 500 .7rem/1.3 var(--f-ui); letter-spacing: .18em; text-transform: uppercase; margin: 1.75rem 0 .6rem; color: var(--ink-soft); }
+.signs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.signs li { padding: .7rem 0 .7rem 1.6rem; border-bottom: 1px dotted var(--rule-strong); position: relative; font-size: 1rem; }
+.signs li::before { content: '\2767'; position: absolute; left: 0; top: .62rem; color: var(--gold); font-size: .95rem; }
+.watch { margin: 1.5rem 0 0; padding: 1rem 1.1rem; border-left: 2px solid var(--burgundy); background: var(--ivory); font-size: 1rem; font-style: italic; }
+.watch .label { display: block; font-style: normal; color: var(--burgundy); margin-bottom: .35rem; }
+.profile--single { grid-template-columns: 1fr !important; max-width: 46rem; }
+
+.variant-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule-strong); }
+.variant-list a { display: grid; grid-template-columns: 6.4rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; align-items: start; }
+.variant-list a[aria-current='page'] { background: var(--ivory); box-shadow: inset 2px 0 0 var(--burgundy); padding-left: .8rem; }
+.variant-list__code { font-family: var(--f-display); font-weight: 600; font-size: 1.35rem; letter-spacing: .03em; }
+.variant-list__code i { font-style: normal; color: var(--burgundy); }
+.variant-list__body b { display: block; font-family: var(--f-display); font-size: 1.3rem; font-weight: 500; font-style: italic; line-height: 1.15; }
+.variant-list__body small { display: block; font: 500 .62rem/1.4 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); margin: .25rem 0 .35rem; }
+.variant-list__body span { font-size: .98rem; color: var(--ink-soft); }
+.variant-list a:hover b { color: var(--burgundy); }
+
+/* katalog 64 */
+.catalog-tools { display: grid; gap: 1rem; margin-bottom: 2.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
+.search { display: flex; align-items: center; border: 1px solid var(--rule-strong); background: var(--ivory); }
+.search svg { width: 18px; height: 18px; margin-left: .9rem; flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .85rem .9rem; font: 400 1rem/1.2 var(--f-text); color: var(--ink); }
+.search input::placeholder { color: var(--ink-faint); font-style: italic; }
+.filter-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.filter-row .label { margin-right: .4rem; min-width: 5.5rem; }
+.catalog-tools .filters { margin: 0; padding: 0; border: 0; }
+.result-count { font: 500 .66rem/1 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+.entry__variants { list-style: none; padding: 0; margin: .3rem 0 .9rem; border-top: 1px dotted var(--rule-strong); }
+.entry__variants li[hidden] { display: none; }
+.entry__variants a { display: grid; grid-template-columns: 3.4rem 1fr; gap: .6rem; padding: .5rem 0; border-bottom: 1px dotted var(--rule-strong); text-decoration: none; font-size: .95rem; align-items: baseline; }
+.entry__variants b { font-family: var(--f-display); font-size: 1.1rem; color: var(--burgundy); font-weight: 600; }
+.entry__variants i { color: var(--ink); }
+.entry__variants small { display: block; font: 400 .62rem/1.4 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.entry__variants a:hover i { color: var(--burgundy); }
+.entry[hidden] { display: none; }
+.no-results { text-align: center; padding: 3rem 0; font-style: italic; color: var(--ink-soft); }
+@media (min-width: 900px) { .catalog-tools { grid-template-columns: 1fr auto; align-items: center; } .catalog-tools .search { grid-column: 1 / -1; } }
+
+/* 20. Rata kanan-kiri hanya di layar lebar (browser belum punya kamus pemenggalan bahasa Indonesia, jadi di ponsel muncul celah lebar) */
+@media (min-width: 60rem) {
+  .essay__body p, .profile__text p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+}
+@media (max-width: 40rem) {
+  .catalog-tools .filter-row .label { flex-basis: 100%; margin-bottom: -.15rem; }
+}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Personality Archive — Share Card (PNG, 2160 × 2700)
+   The Personality Archive — Share Card (PNG, 2160 × 2700) · mendukung 64 varian
    Digambar di <canvas>; hanya memuat informasi tipe, tanpa jawaban pribadi.
    ========================================================================== */
 (function () {
@@ -60,7 +60,8 @@
   var CORNER = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g fill="none" stroke="#493526" stroke-width=".9" stroke-linecap="round"><path d="M2 38V8q0-6 6-6h30"/><path d="M6 38V12q0-6 6-6h26" stroke-width=".5"/><path d="M12 14c3-1 5 1 4 4c-3 1-5-1-4-4z" fill="#B49A70" fill-opacity=".45"/></g></svg>';
   var DIVIDER = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 20"><g fill="none" stroke="#493526" stroke-width="1" stroke-linecap="round"><path d="M38 10h12M70 10h12"/><path d="M50 10l3-3 3 3-3 3z" fill="#B49A70" fill-opacity=".5"/><path d="M64 10l3-3 3 3-3 3z" fill="#B49A70" fill-opacity=".5"/><path d="M60 3c2 3 2 5 0 7c-2-2-2-4 0-7zM60 17c2-3 2-5 0-7c-2 2-2 4 0 7z"/><circle cx="60" cy="10" r="1.3" fill="#792F32" stroke="none"/></g></svg>';
 
-  function render(t) {
+  function render(r) {
+    var t = r.t, v = r.v;
     var group = TPA.GROUPS[t.group];
     var canvas = document.createElement('canvas');
     canvas.width = W * SCALE; canvas.height = H * SCALE;
@@ -109,7 +110,7 @@
         ctx.stroke();
         ctx.fillStyle = 'rgba(73,53,38,.75)';
         ctx.font = '400 19px ' + F.ui;
-        spaced(ctx, ('ARSIP NO. ' + t.no + '  ·  ' + group.cabinet).toUpperCase(), W / 2, 166, 4);
+        spaced(ctx, ('ARSIP NO. ' + t.no + (v ? '  ·  VARIAN ' + r.id + r.soc : '') + '  ·  ' + group.cabinet).toUpperCase(), W / 2, 166, 4);
 
         /* plate */
         var px = W / 2 - 190, py = 206, pw = 380, ph = 470;
@@ -127,34 +128,55 @@
         ctx.textAlign = 'left';
         ctx.fillText('PL. ' + t.no, px + 22, py + 32);
         ctx.textAlign = 'right';
-        ctx.fillText(t.code, px + pw - 22, py + 32);
+        ctx.fillText(r.code, px + pw - 22, py + 32);
         ctx.textAlign = 'center';
         /* emblem */
         ctx.fillStyle = C.parchment;
         ctx.beginPath(); ctx.arc(px + pw, py + ph * 0.42, 46, 0, Math.PI * 2); ctx.fill();
         ctx.drawImage(emblem, px + pw - 42, py + ph * 0.42 - 42, 84, 84);
 
-        /* empat huruf */
+        /* kode: empat huruf utama + dua huruf varian */
+        var baseY = 892;
+        ctx.font = '500 ' + (v ? 214 : 230) + 'px ' + F.display;
+        var sp = 6, chars = Array.from(t.code);
+        var wMain = chars.reduce(function (a, ch) { return a + ctx.measureText(ch).width; }, 0) + sp * (chars.length - 1);
+        var suffix = v ? '-' + r.id + r.soc : '';
+        ctx.font = '500 92px ' + F.display;
+        var wSuf = v ? ctx.measureText(suffix).width + 10 : 0;
+        var x0 = W / 2 - (wMain + wSuf) / 2;
         ctx.fillStyle = C.burgundy;
-        ctx.font = '500 230px ' + F.display;
-        spaced(ctx, t.code, W / 2, 900, 6);
+        ctx.font = '500 ' + (v ? 214 : 230) + 'px ' + F.display;
+        spaced(ctx, t.code, x0 + wMain / 2, baseY, sp);
+        if (v) {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = C.walnut;
+          ctx.font = '500 92px ' + F.display;
+          ctx.fillText(suffix, x0 + wMain + 10, baseY);
+          ctx.textAlign = 'center';
+        }
 
-        /* nama */
+        /* nama & julukan */
         ctx.fillStyle = C.walnut;
-        ctx.font = 'italic 400 78px ' + F.display;
-        ctx.fillText(t.name, W / 2, 984);
-        ctx.font = '500 21px ' + F.ui;
+        ctx.font = 'italic 400 ' + (v ? 70 : 78) + 'px ' + F.display;
+        ctx.fillText(t.name, W / 2, v ? 968 : 984);
+        if (v) {
+          ctx.fillStyle = C.burgundy;
+          ctx.font = 'italic 400 31px ' + F.text;
+          ctx.fillText(v.epithet, W / 2, 1012);
+        }
+        ctx.font = '500 ' + (v ? 18 : 21) + 'px ' + F.ui;
         ctx.fillStyle = 'rgba(73,53,38,.75)';
-        spaced(ctx, (t.en + '  ·  ' + group.name).toUpperCase(), W / 2, 1030, 6);
+        var sub = v ? t.en + '  ·  ' + TPA.VARIANT_LABEL[r.id] + '  ·  ' + TPA.VARIANT_LABEL[r.soc] : t.en + '  ·  ' + group.name;
+        spaced(ctx, sub.toUpperCase(), W / 2, v ? 1050 : 1030, 5);
 
-        ctx.drawImage(divider, W / 2 - 120, 1052, 240, 40);
+        ctx.drawImage(divider, W / 2 - 120, v ? 1066 : 1052, 240, 40);
 
         /* kutipan */
         ctx.fillStyle = C.walnut;
-        ctx.font = 'italic 400 37px ' + F.text;
-        var lines = wrap(ctx, '“' + t.quote + '”', 780).slice(0, 3);
-        var ly = 1140 + (3 - lines.length) * 14;
-        lines.forEach(function (l, k) { ctx.fillText(l, W / 2, ly + k * 48); });
+        ctx.font = 'italic 400 ' + (v ? 34 : 37) + 'px ' + F.text;
+        var lines = wrap(ctx, '\u201C' + (v ? v.quote : t.quote) + '\u201D', 800).slice(0, 3);
+        var ly = (v ? 1150 : 1140) + (3 - lines.length) * 14;
+        lines.forEach(function (l, k) { ctx.fillText(l, W / 2, ly + k * 44); });
 
         /* kaki */
         ctx.fillStyle = 'rgba(73,53,38,.7)';
@@ -178,12 +200,13 @@
   TPA.shareCard = {
     /* returns Promise<{ blob, url }> */
     get: function (t) {
+      if (!t.t) t = TPA.resolve(t.code);
       if (cache[t.code]) return cache[t.code];
       cache[t.code] = render(t).then(toBlob).then(function (blob) {
         return { blob: blob, url: URL.createObjectURL(blob) };
       }, function (err) { delete cache[t.code]; throw err; });
       return cache[t.code];
     },
-    filename: function (t) { return 'the-personality-archive-' + t.code.toLowerCase() + '.png'; }
+    filename: function (r) { return 'the-personality-archive-' + r.code.toLowerCase() + '.png'; }
   };
 })();

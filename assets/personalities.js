@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Personality Archive — Ensiklopedia 16 tipe
+   The Personality Archive — Ensiklopedia 16 tipe dasar (fondasi 64 varian)
    ========================================================================== */
 (function () {
   'use strict';
@@ -33,8 +33,28 @@
         J: { name: 'Judging', en: 'Judging', text: 'Menyukai rencana, struktur, dan keputusan yang tuntas.' },
         P: { name: 'Perceiving', en: 'Perceiving', text: 'Menyukai keluwesan, spontanitas, dan pilihan yang tetap terbuka.' }
       }
+    },
+    {
+      id: 'AT', numeral: 'V', title: 'Identity', question: 'Bagaimana Anda menanggapi tekanan dan penilaian?', extra: true,
+      poles: {
+        A: { name: 'Assertive', en: 'Assertive', text: 'Relatif tenang menghadapi tekanan dan kritik, cukup yakin pada keputusan, dan cepat bangkit setelah gagal.' },
+        T: { name: 'Turbulent', en: 'Turbulent', text: 'Lebih peka terhadap tekanan dan penilaian, sering meninjau ulang diri, dan terdorong untuk terus memperbaiki.' }
+      }
+    },
+    {
+      id: 'CS', numeral: 'VI', title: 'Social Orientation', question: 'Bagaimana Anda bergerak bersama orang lain?', extra: true,
+      poles: {
+        C: { name: 'Cooperative', en: 'Cooperative', text: 'Cenderung berorientasi pada kerja sama: mencari masukan, berbagi peran, dan mau menyesuaikan diri demi kelompok.' },
+        S: { name: 'Independent', en: 'Independent', text: 'Cenderung mandiri dan mengutamakan pendirian sendiri: nyaman memutuskan dan mengerjakan hal penting sendiri.' }
+      }
     }
   ];
+
+  /* Dua huruf tambahan: label pendek berbahasa Indonesia */
+  TPA.VARIANT_KEYS = ['AC', 'AS', 'TC', 'TS'];
+  TPA.VARIANT_LABEL = {
+    A: 'Assertive', T: 'Turbulent', C: 'Cooperative', S: 'Independent'
+  };
 
   TPA.GROUPS = {
     NT: { name: 'Analis', cabinet: 'Kabinet Rasional', text: 'Para pemikir yang digerakkan oleh rasa ingin tahu, logika, dan keinginan memahami cara kerja segala sesuatu.' },
@@ -509,4 +529,20 @@
     code = String(code).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     return TPA.TYPES[code] || null;
   };
+
+  /* Membaca kode 4 huruf (INFJ) atau 6 huruf (INFJ-AC / INFJAC).
+     Mengembalikan { code, base, t, v, id, soc } atau null bila tidak valid. */
+  TPA.resolve = function (raw) {
+    if (!raw) return null;
+    var m = String(raw).toUpperCase().replace(/\s+/g, '').match(/^([EI][SN][TF][JP])(?:-?([AT])([CS]))?$/);
+    if (!m || !TPA.TYPES[m[1]]) return null;
+    var t = TPA.TYPES[m[1]];
+    if (!m[2]) return { code: m[1], base: m[1], t: t, v: null, id: null, soc: null };
+    var code = m[1] + '-' + m[2] + m[3];
+    var v = TPA.VARIANTS && TPA.VARIANTS[code];
+    if (!v) return { code: m[1], base: m[1], t: t, v: null, id: null, soc: null };
+    return { code: code, base: m[1], t: t, v: v, id: m[2], soc: m[3] };
+  };
+  TPA.ALL_CODES = [];
+  TPA.TYPE_ORDER.forEach(function (c) { TPA.VARIANT_KEYS.forEach(function (k) { TPA.ALL_CODES.push(c + '-' + k); }); });
 })();
